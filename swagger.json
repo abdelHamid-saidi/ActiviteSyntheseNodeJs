@@ -1,0 +1,262 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API de gestion de snack",
+        "version": "1.0.0",
+        "description": "Documentation de l'API de gestion de stock de produits pour snack"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:3000/api",
+            "description": "Serveur local"
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "BearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "description": "Saisir directement le jeton JWT généré lors du login."
+            }
+        },
+        "schemas": {
+            "HateoasLink": {
+                "type": "object",
+                "properties": {
+                    "rel": {
+                        "type": "string",
+                        "enum": ["self", "update", "delete"],
+                        "example": "self"
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": ["GET", "PUT", "DELETE"],
+                        "example": "GET"
+                    },
+                    "href": {
+                        "type": "string",
+                        "example": "http://localhost:3000/api/products/1"
+                    }
+                },
+                "required": ["rel", "method", "href"]
+            },
+            "Product": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "integer", "example": 1 },
+                    "name": { "type": "string", "example": "Coca-Cola" },
+                    "quantity": { "type": "integer", "example": 48 },
+                    "userId": { "type": "integer", "example": 1 },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                },
+                "required": ["id", "name", "quantity", "userId", "createdAt", "updatedAt"]
+            },
+            "ProductWithHateoas": {
+                "allOf": [
+                    { "$ref": "#/components/schemas/Product" },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "links": {
+                                "type": "array",
+                                "items": { "$ref": "#/components/schemas/HateoasLink" }
+                            }
+                        },
+                        "required": ["links"]
+                    }
+                ]
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "error": { "type": "string", "example": "Missing token." }
+                }
+            },
+            "ValidationErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "errors": {
+                        "type": "array",
+                        "items": { "type": "string" },
+                        "example": ["Name must be between 3 and 40 characters."]
+                    }
+                }
+            }
+        }
+    },
+    "paths": {
+        "/auth/signup": {
+            "post": {
+                "summary": "Inscription d'un gestionnaire",
+                "tags": ["Auth"],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["email", "password"],
+                                "properties": {
+                                    "email": { "type": "string", "example": "gestionnaire@snack.com" },
+                                    "password": { "type": "string", "example": "password123" }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": { "description": "Utilisateur créé avec succès" },
+                    "409": { "description": "Email déjà utilisé" },
+                    "422": { "description": "Erreur de validation" }
+                }
+            }
+        },
+        "/auth/login": {
+            "post": {
+                "summary": "Connexion d'un gestionnaire",
+                "tags": ["Auth"],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["email", "password"],
+                                "properties": {
+                                    "email": { "type": "string", "example": "gestionnaire1@snack.com" },
+                                    "password": { "type": "string", "example": "password123" }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": { "description": "Connexion réussie" },
+                    "401": { "description": "Identifiants invalides" },
+                    "404": { "description": "Utilisateur introuvable" },
+                    "422": { "description": "Erreur de validation" }
+                }
+            }
+        },
+        "/products": {
+            "get": {
+                "summary": "Récupérer les produits du gestionnaire connecté",
+                "tags": ["Products"],
+                "security": [{ "BearerAuth": [] }],
+                "responses": {
+                    "200": {
+                        "description": "Liste des produits",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": { "$ref": "#/components/schemas/ProductWithHateoas" }
+                                }
+                            }
+                        }
+                    },
+                    "401": { "description": "Non authentifié" }
+                }
+            },
+            "post": {
+                "summary": "Ajouter un produit",
+                "tags": ["Products"],
+                "security": [{ "BearerAuth": [] }],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["name", "quantity"],
+                                "properties": {
+                                    "name": { "type": "string", "example": "Chips" },
+                                    "quantity": { "type": "integer", "example": 10 }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": { "description": "Produit créé" },
+                    "401": { "description": "Non authentifié" },
+                    "422": { "description": "Erreur de validation" }
+                }
+            }
+        },
+        "/products/{id}": {
+            "get": {
+                "summary": "Récupérer un produit",
+                "tags": ["Products"],
+                "security": [{ "BearerAuth": [] }],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer" }
+                    }
+                ],
+                "responses": {
+                    "200": { "description": "Produit récupéré" },
+                    "403": { "description": "Accès refusé" },
+                    "404": { "description": "Produit introuvable" }
+                }
+            },
+            "put": {
+                "summary": "Modifier un produit",
+                "tags": ["Products"],
+                "security": [{ "BearerAuth": [] }],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer" }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["name", "quantity"],
+                                "properties": {
+                                    "name": { "type": "string", "example": "Chips" },
+                                    "quantity": { "type": "integer", "example": 25 }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": { "description": "Produit modifié" },
+                    "403": { "description": "Accès refusé" },
+                    "404": { "description": "Produit introuvable" },
+                    "422": { "description": "Erreur de validation" }
+                }
+            },
+            "delete": {
+                "summary": "Supprimer un produit",
+                "tags": ["Products"],
+                "security": [{ "BearerAuth": [] }],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer" }
+                    }
+                ],
+                "responses": {
+                    "204": { "description": "Produit supprimé" },
+                    "403": { "description": "Accès refusé" },
+                    "404": { "description": "Produit introuvable" }
+                }
+            }
+        }
+    }
+}
