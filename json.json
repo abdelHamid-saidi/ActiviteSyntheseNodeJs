@@ -1,0 +1,77 @@
+[
+    {
+        "id": 1,
+        "name": "Portion de frites",
+        "quantity": 25,
+        "userId": 1,
+        "createdAt": "2026-06-26T12:07:51.489Z",
+        "updatedAt": "2026-06-26T12:07:51.489Z",
+        "links": [
+            {
+                "rel": "self",
+                "method": "GET",
+                "href": "http://localhost:3000/api/products/1"
+            },
+            {
+                "rel": "update",
+                "method": "PUT",
+                "href": "http://localhost:3000/api/products/1"
+            },
+            {
+                "rel": "delete",
+                "method": "DELETE",
+                "href": "http://localhost:3000/api/products/1"
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Coca-Cola",
+        "quantity": 48,
+        "userId": 1,
+        "createdAt": "2026-06-26T12:07:51.489Z",
+        "updatedAt": "2026-06-26T12:07:51.489Z",
+        "links": [
+            {
+                "rel": "self",
+                "method": "GET",
+                "href": "http://localhost:3000/api/products/2"
+            },
+            {
+                "rel": "update",
+                "method": "PUT",
+                "href": "http://localhost:3000/api/products/2"
+            },
+            {
+                "rel": "delete",
+                "method": "DELETE",
+                "href": "http://localhost:3000/api/products/2"
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Sprite",
+        "quantity": 30,
+        "userId": 1,
+        "createdAt": "2026-06-26T12:07:51.489Z",
+        "updatedAt": "2026-06-26T12:07:51.489Z",
+        "links": [
+            {
+                "rel": "self",
+                "method": "GET",
+                "href": "http://localhost:3000/api/products/3"
+            },
+            {
+                "rel": "update",
+                "method": "PUT",
+                "href": "http://localhost:3000/api/products/3"
+            },
+            {
+                "rel": "delete",
+                "method": "DELETE",
+                "href": "http://localhost:3000/api/products/3"
+            }
+        ]
+    }
+]
